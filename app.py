@@ -56,7 +56,35 @@ st.markdown(
         overflow: visible !important;
         text-overflow: unset !important;
     }
-    </style>
+    @media (max-width: 768px) {
+        /* Reduce wasted side padding on phones */
+        .block-container {
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+            padding-top: 2.5rem !important;
+        }
+        /* Stack st.columns cleanly instead of squishing them */
+        div[data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+        }
+        div[data-testid="column"] {
+            min-width: 46% !important;
+            flex: 1 1 46% !important;
+        }
+        /* Slightly tighter KPI card padding and text on small screens */
+        div[data-testid="stMetric"] {
+            padding: 10px 12px !important;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: 1.25rem !important;
+        }
+        /* Prevent wide charts from forcing horizontal page scrolling */
+        div[data-testid="stPlotlyChart"] {
+            overflow-x: auto !important;
+        }
+    }
+</style>
     """,
     unsafe_allow_html=True,
 )
