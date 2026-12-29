@@ -25,7 +25,28 @@ st.markdown(
         border-radius: 10px;
         padding: 14px 18px;
     }
-    div[data-testid="stMetricLabel"] { color: #94A3B8; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    div[data-testid="stMetricLabel"] {
+        color: #94A3B8;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.2 !important;
+    }
+    div[data-testid="stMetricDelta"] {
+        font-size: 0.72rem !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+        line-height: 1.2 !important;
+    }
+    div[data-testid="stMetricDelta"] > div {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+    }
     div[data-testid="stMetricValue"] {
         color: #F8FAFC;
         font-weight: 700;
