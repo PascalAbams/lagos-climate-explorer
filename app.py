@@ -66,7 +66,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "lagos_daily.parquet"
 
 
-@st.cache_data
+@st.cache_data(ttl=3600)
 def load_data() -> pd.DataFrame:
     df = pd.read_parquet(DATA_PATH)
     df["date"] = pd.to_datetime(df["date"])
