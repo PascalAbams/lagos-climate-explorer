@@ -145,7 +145,7 @@ if page == "Overview":
     b1, b2, _ = st.columns([1.2, 0.8, 3])
     with b1:
         st.button(
-            "Full Archive (1950–2026)",
+            f"Full Archive ({min_year}–{max_year})",
             use_container_width=True,
             on_click=set_dates,
             args=(min_date, max_date),
@@ -213,28 +213,28 @@ if page == "Overview":
     k1.metric(
         "Mean Temperature",
         f"{cur_temp:.1f} °C",
-        f"{cur_temp - ref_temp:+.2f} °C vs 1950–2026 avg",
+        f"{cur_temp - ref_temp:+.2f} °C vs {min_year}–{max_year} avg",
         delta_color="inverse",
         help="Average daily mean temperature across your selected date range, compared to the full 1950–2026 archive baseline.",
     )
     k2.metric(
         "Mean Daily Maximum",
         f"{cur_tmax:.1f} °C",
-        f"{cur_tmax - ref_tmax:+.2f} °C vs 1950–2026 avg",
+        f"{cur_tmax - ref_tmax:+.2f} °C vs {min_year}–{max_year} avg",
         delta_color="inverse",
         help="Average daytime peak temperature across your selected date range, compared to the full 1950–2026 archive baseline.",
     )
     k3.metric(
         "Mean Daily Minimum",
         f"{cur_tmin:.1f} °C",
-        f"{cur_tmin - ref_tmin:+.2f} °C vs 1950–2026 avg",
+        f"{cur_tmin - ref_tmin:+.2f} °C vs {min_year}–{max_year} avg",
         delta_color="inverse",
         help="Average nighttime low temperature across your selected date range, compared to the full 1950–2026 archive baseline.",
     )
     k4.metric(
         "Mean Humidity",
         f"{cur_rh:.1f} %",
-        f"{cur_rh - ref_rh:+.1f} % vs 1950–2026 avg",
+        f"{cur_rh - ref_rh:+.1f} % vs {min_year}–{max_year} avg",
         delta_color="off",
         help="Average daily relative humidity across your selected date range. Higher values feel stickier/heavier; lower values are drier.",
     )
