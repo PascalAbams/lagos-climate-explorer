@@ -232,7 +232,7 @@ if page == "Overview":
         help="Average nighttime low temperature across your selected date range, compared to the full 1950–2026 archive baseline.",
     )
     k4.metric(
-        "Mean Relative Humidity",
+        "Mean Humidity",
         f"{cur_rh:.1f} %",
         f"{cur_rh - ref_rh:+.1f} % vs 1950–2026 avg",
         delta_color="off",
