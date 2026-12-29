@@ -26,7 +26,15 @@ st.markdown(
         padding: 14px 18px;
     }
     div[data-testid="stMetricLabel"] { color: #94A3B8; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    div[data-testid="stMetricValue"] { color: #F8FAFC; font-weight: 700; }
+    div[data-testid="stMetricValue"] {
+        color: #F8FAFC;
+        font-weight: 700;
+        font-size: clamp(1.1rem, 1.5vw, 1.6rem) !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+    }
     </style>
     """,
     unsafe_allow_html=True,
