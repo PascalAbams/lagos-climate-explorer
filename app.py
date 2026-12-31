@@ -739,7 +739,7 @@ elif page == "Explore":
 
             # Update subplot title with exact total change & rate/decade
             fig_roll.layout.annotations[idx].text = (
-                f"{title}  ({sign}{total_change:.2f} {unit} | {sign}{per_decade:.2f}/decade)"
+                f"{title}<br><sup>{sign}{total_change:.2f} {unit} | {sign}{per_decade:.2f}/decade</sup>"
             )
             fig_roll.update_yaxes(title_text=unit, row=r, col=c)
 
@@ -2539,7 +2539,7 @@ elif page == "Explore":
                 ],
                 text=np.round(corr_df.values, 2),
                 texttemplate="%{text:.2f}",
-                textfont=dict(size=10, color="#F8FAFC"),
+                textfont=dict(size=9, color="#F8FAFC"),
                 colorbar=dict(title="r"),
                 hovertemplate="%{y} vs. %{x}<br>Correlation (r): <b>%{z:+.2f}</b><extra></extra>",
             )
@@ -2550,8 +2550,8 @@ elif page == "Explore":
             paper_bgcolor="#111C2E",
             plot_bgcolor="#111C2E",
             margin=dict(l=20, r=20, t=30, b=20),
-            xaxis=dict(tickangle=-35),
-            yaxis=dict(autorange="reversed"),
+            xaxis=dict(tickangle=-45, tickfont=dict(size=9)),
+            yaxis=dict(autorange="reversed", tickfont=dict(size=9)),
             height=600,
         )
         st.plotly_chart(fig_corr, use_container_width=True, config=PLOTLY_CONFIG)
@@ -2812,7 +2812,7 @@ elif page == "Calendar":
         paper_bgcolor="#111C2E",
         plot_bgcolor="#111C2E",
         margin=dict(l=20, r=20, t=20, b=30),
-        xaxis=dict(title="Day of Month", tickmode="linear", dtick=1),
+        xaxis=dict(title="Day of Month", tickmode="linear", dtick=2),
         yaxis=dict(autorange="reversed"),
         height=440,
     )
