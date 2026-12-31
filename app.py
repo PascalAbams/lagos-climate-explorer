@@ -90,10 +90,45 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Sharper chart downloads (exports at 3600px wide)
-PLOTLY_CONFIG = {
-    "toImageButtonOptions": {"format": "png", "width": 1200, "scale": 3}
+# Sharper chart downloads (exports at 3600px wide with descriptive filename)
+CHART_FILENAMES = {
+    "fig_trend": "lagos_temperature_trends",
+    "fig_month": "lagos_monthly_climate_profile",
+    "fig_hum": "lagos_humidity_through_time",
+    "fig_dtr": "lagos_daily_temperature_range",
+    "fig_custom": "lagos_custom_time_series",
+    "fig_roll": "lagos_30day_rolling_mean_trends",
+    "fig_cum": "lagos_cumulative_anomaly",
+    "fig_anom": "lagos_annual_anomaly_bars",
+    "fig_hi": "lagos_heat_index_vs_tmax",
+    "fig_hi_days": "lagos_days_above_heat_index_thresholds",
+    "fig_hi_heat": "lagos_seasonal_heat_intensity",
+    "fig_hi_driver": "lagos_monthly_heat_drivers",
+    "fig_hi_trend": "lagos_extreme_heat_over_time",
+    "fig_cg": "lagos_daytime_vs_nighttime_cooling_gaps",
+    "fig_ap": "lagos_apparent_temp_vs_heat_index",
+    "fig_cm": "lagos_cooling_degree_days_muggy_days",
+    "fig_s10": "lagos_typical_seasonal_cycle",
+    "fig_s11": "lagos_monthly_distribution",
+    "fig_s12": "lagos_shifting_seasons",
+    "fig_s_an": "lagos_monthly_anomalies_heatmap",
+    "fig_rf": "lagos_seasonal_rainfall_totals",
+    "fig_d13": "lagos_variable_distribution",
+    "fig_d14": "lagos_variable_relationships",
+    "fig_corr": "lagos_correlation_matrix",
+    "fig_cal": "lagos_daily_weather_calendar",
 }
+
+
+def chart_config(fig_name: str) -> dict:
+    return {
+        "toImageButtonOptions": {
+            "format": "png",
+            "filename": CHART_FILENAMES.get(fig_name, "lagos_climate_chart"),
+            "width": 1200,
+            "scale": 3,
+        }
+    }
 
 # --- Load Real Processed Data ---
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -380,7 +415,7 @@ if page == "Overview":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=360,
         )
-        st.plotly_chart(fig_trend, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_trend, use_container_width=True, config=chart_config("fig_trend"))
 
     with c_right:
         st.subheader(
@@ -430,7 +465,7 @@ if page == "Overview":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=360,
         )
-        st.plotly_chart(fig_month, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_month, use_container_width=True, config=chart_config("fig_month"))
 
     # Secondary Row: Humidity & DTR
     c_bot1, c_bot2 = st.columns(2)
@@ -462,7 +497,7 @@ if page == "Overview":
             yaxis_title="Relative Humidity (%)",
             height=280,
         )
-        st.plotly_chart(fig_hum, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hum, use_container_width=True, config=chart_config("fig_hum"))
 
     with c_bot2:
         st.subheader(
@@ -487,7 +522,7 @@ if page == "Overview":
             yaxis_title="Max - Min (°C)",
             height=280,
         )
-        st.plotly_chart(fig_dtr, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_dtr, use_container_width=True, config=chart_config("fig_dtr"))
 
 elif page == "Explore":
     st.title("Climate Explorer")
@@ -654,7 +689,7 @@ elif page == "Explore":
                 showgrid=False,
             )
 
-        st.plotly_chart(fig_custom, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_custom, use_container_width=True, config=chart_config("fig_custom"))
 
         st.divider()
         st.subheader(
@@ -750,7 +785,7 @@ elif page == "Explore":
             margin=dict(l=20, r=20, t=50, b=20),
             height=560,
         )
-        st.plotly_chart(fig_roll, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_roll, use_container_width=True, config=chart_config("fig_roll"))
 
         st.divider()
         st.subheader(
@@ -840,7 +875,7 @@ elif page == "Explore":
             showlegend=False,
             height=400,
         )
-        st.plotly_chart(fig_cum, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_cum, use_container_width=True, config=chart_config("fig_cum"))
 
         st.divider()
         st.subheader(
@@ -918,7 +953,7 @@ elif page == "Explore":
             showlegend=False,
             height=400,
         )
-        st.plotly_chart(fig_anom, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_anom, use_container_width=True, config=chart_config("fig_anom"))
         
 
     with tab_heat:
@@ -1026,7 +1061,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hi, use_container_width=True, config=chart_config("fig_hi"))
 
         st.divider()
         st.subheader(
@@ -1158,7 +1193,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_days, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hi_days, use_container_width=True, config=chart_config("fig_hi_days"))
 
         st.divider()
         st.subheader(
@@ -1248,7 +1283,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed"),
             height=480,
         )
-        st.plotly_chart(fig_hi_heat, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hi_heat, use_container_width=True, config=chart_config("fig_hi_heat"))
 
         st.divider()
         st.subheader(
@@ -1337,7 +1372,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_driver, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hi_driver, use_container_width=True, config=chart_config("fig_hi_driver"))
 
         st.divider()
         st.subheader(
@@ -1420,7 +1455,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_trend, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_hi_trend, use_container_width=True, config=chart_config("fig_hi_trend"))
 
         st.divider()
         st.subheader(
@@ -1517,7 +1552,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_cg, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_cg, use_container_width=True, config=chart_config("fig_cg"))
 
         st.divider()
         st.subheader(
@@ -1593,7 +1628,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_ap, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_ap, use_container_width=True, config=chart_config("fig_ap"))
 
         st.divider()
         st.subheader(
@@ -1691,7 +1726,7 @@ elif page == "Explore":
             showlegend=False,
             height=430,
         )
-        st.plotly_chart(fig_cm, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_cm, use_container_width=True, config=chart_config("fig_cm"))
 
     with tab_season:
         st.subheader(
@@ -1803,7 +1838,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_s10, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_s10, use_container_width=True, config=chart_config("fig_s10"))
 
         st.divider()
         st.subheader(
@@ -1891,7 +1926,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=450,
         )
-        st.plotly_chart(fig_s11, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_s11, use_container_width=True, config=chart_config("fig_s11"))
 
         st.divider()
         st.subheader(
@@ -1982,7 +2017,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_s12, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_s12, use_container_width=True, config=chart_config("fig_s12"))
 
         st.divider()
         st.subheader(
@@ -2092,7 +2127,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed"),
             height=520,
         )
-        st.plotly_chart(fig_s_an, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_s_an, use_container_width=True, config=chart_config("fig_s_an"))
 
         st.divider()
         st.subheader(
@@ -2170,7 +2205,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=440,
         )
-        st.plotly_chart(fig_rf, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_rf, use_container_width=True, config=chart_config("fig_rf"))
 
 
 
@@ -2275,7 +2310,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=440,
         )
-        st.plotly_chart(fig_d13, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_d13, use_container_width=True, config=chart_config("fig_d13"))
 
         st.divider()
         st.subheader(
@@ -2479,7 +2514,7 @@ elif page == "Explore":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=450,
         )
-        st.plotly_chart(fig_d14, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_d14, use_container_width=True, config=chart_config("fig_d14"))
 
         st.divider()
         st.subheader(
@@ -2554,7 +2589,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed", tickfont=dict(size=9)),
             height=600,
         )
-        st.plotly_chart(fig_corr, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig_corr, use_container_width=True, config=chart_config("fig_corr"))
 
         st.divider()
         st.subheader(
@@ -2816,7 +2851,7 @@ elif page == "Calendar":
         yaxis=dict(autorange="reversed"),
         height=440,
     )
-    st.plotly_chart(fig_cal, use_container_width=True, config=PLOTLY_CONFIG)
+    st.plotly_chart(fig_cal, use_container_width=True, config=chart_config("fig_cal"))
 
     # --- Selected Day Details (Day Inspector) ---
     st.divider()
