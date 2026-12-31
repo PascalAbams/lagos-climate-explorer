@@ -144,10 +144,19 @@ if st.session_state.get("last_page", page) != page:
         // run {st.session_state["nav_count"]}
         setTimeout(() => {{
             const doc = window.parent.document;
-            // Reset scroll position to top
-            const main = doc.querySelector('section.main');
-            if (main) main.scrollTop = 0;
-            window.parent.scrollTo(0, 0);
+
+            // Reset scroll position across all possible Streamlit containers
+            [
+                '[data-testid="stMain"]',
+                '[data-testid="stAppViewContainer"]',
+                'section.main',
+                'html',
+                'body',
+            ].forEach((sel) => {{
+                const el = doc.querySelector(sel);
+                if (el) el.scrollTo({{ top: 0, behavior: 'instant' }});
+            }});
+            window.parent.scrollTo({{ top: 0, behavior: 'instant' }});
 
             // Close sidebar on narrow screens (phones)
             if (window.parent.innerWidth <= 768) {{
