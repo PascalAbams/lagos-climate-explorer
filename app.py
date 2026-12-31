@@ -90,6 +90,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Sharper chart downloads (exports at 3600px wide)
+PLOTLY_CONFIG = {
+    "toImageButtonOptions": {"format": "png", "width": 1200, "scale": 3}
+}
+
 # --- Load Real Processed Data ---
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "lagos_daily.parquet"
@@ -366,7 +371,7 @@ if page == "Overview":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=360,
         )
-        st.plotly_chart(fig_trend, use_container_width=True)
+        st.plotly_chart(fig_trend, use_container_width=True, config=PLOTLY_CONFIG)
 
     with c_right:
         st.subheader(
@@ -416,7 +421,7 @@ if page == "Overview":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=360,
         )
-        st.plotly_chart(fig_month, use_container_width=True)
+        st.plotly_chart(fig_month, use_container_width=True, config=PLOTLY_CONFIG)
 
     # Secondary Row: Humidity & DTR
     c_bot1, c_bot2 = st.columns(2)
@@ -448,7 +453,7 @@ if page == "Overview":
             yaxis_title="Relative Humidity (%)",
             height=280,
         )
-        st.plotly_chart(fig_hum, use_container_width=True)
+        st.plotly_chart(fig_hum, use_container_width=True, config=PLOTLY_CONFIG)
 
     with c_bot2:
         st.subheader(
@@ -473,7 +478,7 @@ if page == "Overview":
             yaxis_title="Max - Min (°C)",
             height=280,
         )
-        st.plotly_chart(fig_dtr, use_container_width=True)
+        st.plotly_chart(fig_dtr, use_container_width=True, config=PLOTLY_CONFIG)
 
 elif page == "Explore":
     st.title("Climate Explorer")
@@ -640,7 +645,7 @@ elif page == "Explore":
                 showgrid=False,
             )
 
-        st.plotly_chart(fig_custom, use_container_width=True)
+        st.plotly_chart(fig_custom, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -736,7 +741,7 @@ elif page == "Explore":
             margin=dict(l=20, r=20, t=50, b=20),
             height=560,
         )
-        st.plotly_chart(fig_roll, use_container_width=True)
+        st.plotly_chart(fig_roll, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -826,7 +831,7 @@ elif page == "Explore":
             showlegend=False,
             height=400,
         )
-        st.plotly_chart(fig_cum, use_container_width=True)
+        st.plotly_chart(fig_cum, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -904,7 +909,7 @@ elif page == "Explore":
             showlegend=False,
             height=400,
         )
-        st.plotly_chart(fig_anom, use_container_width=True)
+        st.plotly_chart(fig_anom, use_container_width=True, config=PLOTLY_CONFIG)
         
 
     with tab_heat:
@@ -1012,7 +1017,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi, use_container_width=True)
+        st.plotly_chart(fig_hi, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1144,7 +1149,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_days, use_container_width=True)
+        st.plotly_chart(fig_hi_days, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1234,7 +1239,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed"),
             height=480,
         )
-        st.plotly_chart(fig_hi_heat, use_container_width=True)
+        st.plotly_chart(fig_hi_heat, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1323,7 +1328,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_driver, use_container_width=True)
+        st.plotly_chart(fig_hi_driver, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1406,7 +1411,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_hi_trend, use_container_width=True)
+        st.plotly_chart(fig_hi_trend, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1503,7 +1508,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_cg, use_container_width=True)
+        st.plotly_chart(fig_cg, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1579,7 +1584,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_ap, use_container_width=True)
+        st.plotly_chart(fig_ap, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1677,7 +1682,7 @@ elif page == "Explore":
             showlegend=False,
             height=430,
         )
-        st.plotly_chart(fig_cm, use_container_width=True)
+        st.plotly_chart(fig_cm, use_container_width=True, config=PLOTLY_CONFIG)
 
     with tab_season:
         st.subheader(
@@ -1789,7 +1794,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_s10, use_container_width=True)
+        st.plotly_chart(fig_s10, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1877,7 +1882,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=450,
         )
-        st.plotly_chart(fig_s11, use_container_width=True)
+        st.plotly_chart(fig_s11, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -1968,7 +1973,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=430,
         )
-        st.plotly_chart(fig_s12, use_container_width=True)
+        st.plotly_chart(fig_s12, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -2078,7 +2083,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed"),
             height=520,
         )
-        st.plotly_chart(fig_s_an, use_container_width=True)
+        st.plotly_chart(fig_s_an, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -2156,7 +2161,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=440,
         )
-        st.plotly_chart(fig_rf, use_container_width=True)
+        st.plotly_chart(fig_rf, use_container_width=True, config=PLOTLY_CONFIG)
 
 
 
@@ -2261,7 +2266,7 @@ elif page == "Explore":
             hovermode="x unified",
             height=440,
         )
-        st.plotly_chart(fig_d13, use_container_width=True)
+        st.plotly_chart(fig_d13, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -2465,7 +2470,7 @@ elif page == "Explore":
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             height=450,
         )
-        st.plotly_chart(fig_d14, use_container_width=True)
+        st.plotly_chart(fig_d14, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -2540,7 +2545,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed"),
             height=600,
         )
-        st.plotly_chart(fig_corr, use_container_width=True)
+        st.plotly_chart(fig_corr, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.divider()
         st.subheader(
@@ -2802,7 +2807,7 @@ elif page == "Calendar":
         yaxis=dict(autorange="reversed"),
         height=440,
     )
-    st.plotly_chart(fig_cal, use_container_width=True)
+    st.plotly_chart(fig_cal, use_container_width=True, config=PLOTLY_CONFIG)
 
     # --- Selected Day Details (Day Inspector) ---
     st.divider()
