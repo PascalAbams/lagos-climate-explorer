@@ -4,6 +4,7 @@ import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
+import streamlit.components.v1 as components
 
 # --- Page Config & Theme ---
 st.set_page_config(
@@ -128,6 +129,32 @@ with st.sidebar:
     st.divider()
     st.success("**LIVE ARCHIVE DATA**\n\nOpen-Meteo ERA5 + Forecast API (1950–present).", icon="✅")
     st.caption("v0.2 · Local Build")
+
+# Close sidebar on mobile & scroll to top on page change
+if st.session_state.get("last_page", page) != page:
+    st.session_state["nav_count"] = st.session_state.get("nav_count", 0) + 1
+    components.html(
+        f"""
+        <script>
+        // run {st.session_state["nav_count"]}
+        setTimeout(() => {{
+            const doc = window.parent.document;
+            // Reset scroll position to top
+            const main = doc.querySelector('section.main');
+            if (main) main.scrollTop = 0;
+            window.parent.scrollTo(0, 0);
+
+            // Close sidebar on narrow screens (phones)
+            if (window.parent.innerWidth <= 768) {{
+                const btn = doc.querySelector('[data-testid="stSidebarCollapseButton"] button');
+                if (btn) btn.click();
+            }}
+        }}, 300);
+        </script>
+        """,
+        height=0,
+    )
+st.session_state["last_page"] = page
 
 # --- Page Routing ---
 if page == "Overview":
