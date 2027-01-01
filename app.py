@@ -535,39 +535,44 @@ elif page == "Explore":
     "in Lagos since 1950."
 )
 
-    tab_trends, tab_heat, tab_season, tab_dist = st.tabs([
-        "Trends & Anomalies",
-        "Heat Stress & Comfort",
-        "Seasonal Patterns",
-        "Distributions & Relationships",
-    ])
-
-    with tab_trends:
+    explore_tab = st.radio(
+        "Section",
+        [
+            "Trends & Anomalies",
+            "Heat Stress & Comfort",
+            "Seasonal Patterns",
+            "Distributions & Relationships",
+        ],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="explore_active_tab",
+    )
+    st.divider()
+    # (Friendly label, unit, aggregation method)
+    VAR_META = {
+        "temperature_2m_max": ("Daily Max Temperature", "°C", "mean"),
+        "temperature_2m_min": ("Daily Min Temperature", "°C", "mean"),
+        "temperature_2m_mean": ("Daily Mean Temperature", "°C", "mean"),
+        "relative_humidity_2m_max": ("Max Relative Humidity", "%", "mean"),
+        "relative_humidity_2m_min": ("Min Relative Humidity", "%", "mean"),
+        "relative_humidity_2m_mean": ("Mean Relative Humidity", "%", "mean"),
+        "apparent_temperature_max": ("Apparent Temp Max", "°C", "mean"),
+        "apparent_temperature_min": ("Apparent Temp Min", "°C", "mean"),
+        "apparent_temperature_mean": ("Apparent Temp Mean", "°C", "mean"),
+        "dew_point_2m_mean": ("Mean Dew Point", "°C", "mean"),
+        "precipitation_sum": ("Precipitation", "mm", "sum"),
+        "precipitation_hours": ("Precipitation Hours", "hrs", "sum"),
+        "wind_speed_10m_max": ("Max Wind Speed", "km/h", "mean"),
+        "shortwave_radiation_sum": ("Solar Radiation", "MJ/m²", "mean"),
+        "dtr_c": ("Daily Temperature Range (DTR)", "°C", "mean"),
+    }
+    if "heat_index_c" in df.columns:
+            VAR_META["heat_index_c"] = ("Rothfusz Heat Index (Tmax + RHmin)", "°C", "mean")
+    if explore_tab == "Trends & Anomalies":
         st.subheader(
             "Custom Variable Time Series",
             help="Plot 1 or 2 variables since 1950. If two variables have different units, the second automatically uses a right-hand Y-axis.",
         )
-
-        # (Friendly label, unit, aggregation method)
-        VAR_META = {
-            "temperature_2m_max": ("Daily Max Temperature", "°C", "mean"),
-            "temperature_2m_min": ("Daily Min Temperature", "°C", "mean"),
-            "temperature_2m_mean": ("Daily Mean Temperature", "°C", "mean"),
-            "relative_humidity_2m_max": ("Max Relative Humidity", "%", "mean"),
-            "relative_humidity_2m_min": ("Min Relative Humidity", "%", "mean"),
-            "relative_humidity_2m_mean": ("Mean Relative Humidity", "%", "mean"),
-            "apparent_temperature_max": ("Apparent Temp Max", "°C", "mean"),
-            "apparent_temperature_min": ("Apparent Temp Min", "°C", "mean"),
-            "apparent_temperature_mean": ("Apparent Temp Mean", "°C", "mean"),
-            "dew_point_2m_mean": ("Mean Dew Point", "°C", "mean"),
-            "precipitation_sum": ("Precipitation", "mm", "sum"),
-            "precipitation_hours": ("Precipitation Hours", "hrs", "sum"),
-            "wind_speed_10m_max": ("Max Wind Speed", "km/h", "mean"),
-            "shortwave_radiation_sum": ("Solar Radiation", "MJ/m²", "mean"),
-            "dtr_c": ("Daily Temperature Range (DTR)", "°C", "mean"),
-        }
-        if "heat_index_c" in df.columns:
-            VAR_META["heat_index_c"] = ("Rothfusz Heat Index (Tmax + RHmin)", "°C", "mean")
 
         var_keys = list(VAR_META.keys())
 
@@ -943,7 +948,7 @@ elif page == "Explore":
         st.plotly_chart(fig_anom, use_container_width=True, config=chart_config("fig_anom"))
         
 
-    with tab_heat:
+    elif explore_tab == "Heat Stress & Comfort":
         st.subheader(
             "Rothfusz Heat Index vs. Actual Temperature (Tmax)",
             help="Compares daily peak air temperature (Tmax) with the NOAA Rothfusz Heat Index calculated from Tmax and minimum relative humidity (RHmin). The shaded gap shows how much hotter humidity makes the air feel.",
@@ -1715,7 +1720,7 @@ elif page == "Explore":
         )
         st.plotly_chart(fig_cm, use_container_width=True, config=chart_config("fig_cm"))
 
-    with tab_season:
+    elif explore_tab == "Seasonal Patterns":
         st.subheader(
             "Typical Seasonal Cycle",
             help="Shows the average Jan–Dec profile for your selected variable and year range, with an optional overlay comparing it against a climate normal (1961–1990 or 1991–2020) or a specific decade.",
@@ -2196,7 +2201,7 @@ elif page == "Explore":
 
 
 
-    with tab_dist:
+    elif explore_tab == "Distributions & Relationships":
         st.subheader(
             "Variable Distribution",
             help="Compares how often different values occur in your selected year range versus a baseline climate normal. Rightward shifts mean more frequent warmer, wetter, or more humid conditions.",
