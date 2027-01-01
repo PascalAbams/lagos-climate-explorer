@@ -19,6 +19,7 @@ st.markdown(
     """
     <style>
     .stApp { background-color: #0B1220; color: #E2E8F0; }
+    [data-testid="stAppViewContainer"], [data-testid="stMain"] { overflow-anchor: none !important; }
     section[data-testid="stSidebar"] { background-color: #0F172A; border-right: 1px solid #1E293B; }
     div[data-testid="stMetric"] {
         background-color: #111C2E;
@@ -759,24 +760,19 @@ elif page == "Explore":
                 y=y_trend,
                 name="Linear trend",
                 line=dict(color="#F8FAFC", width=2, dash="dash"),
-                hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.2f}} {unit}<extra>Linear trend</extra>",
+                hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.2f}} {unit}<br>Total: {sign}{total_change:.2f} {unit} ({sign}{per_decade:.2f}/decade)<extra>Linear trend</extra>",
             )
         )
 
         fig_roll.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#111C2E",
-            plot_bgcolor="#111C2E",
-            title=dict(
-                text=f"{selected_panel}<br><sup>{sign}{total_change:.2f} {unit} | {sign}{per_decade:.2f}/decade</sup>",
-                x=0.0,
-                xanchor="left",
-            ),
-            yaxis_title=unit,
-            margin=dict(l=20, r=20, t=70, b=20),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            height=420,
-        )
+         template="plotly_dark",
+         paper_bgcolor="#111C2E",
+         plot_bgcolor="#111C2E",
+         yaxis_title=unit,
+         margin=dict(l=20, r=20, t=30, b=20),
+         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+         height=420,
+     )
         st.plotly_chart(fig_roll, use_container_width=True, config=chart_config("fig_roll"))
         st.divider()
         st.subheader(
