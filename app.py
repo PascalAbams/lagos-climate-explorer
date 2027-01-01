@@ -80,9 +80,12 @@ st.markdown(
         div[data-testid="stMetricValue"] {
             font-size: 1.25rem !important;
         }
-        /* Prevent wide charts from forcing horizontal page scrolling */
-        div[data-testid="stPlotlyChart"] {
+        /* Only selected charts: keep them wide and swipe sideways */
+        div[class*="st-key-wide_"] {
             overflow-x: auto !important;
+        }
+        div[class*="st-key-wide_"] div[data-testid="stElementContainer"] {
+            min-width: 900px !important;
         }
     }
 </style>
@@ -697,13 +700,29 @@ elif page == "Explore":
             help="Smooths daily noise with a 30-day rolling average and fits a linear trend line to measure long-term change in temperature and humidity.",
         )
 
-        roll_years = st.slider(
-            "Year range",
-            min_value=int(df["year"].min()),
-            max_value=int(df["year"].max()),
-            value=(2000, int(df["year"].max())),
-            key="explore_roll_years",
-        )
+        panels = {
+            "Daily Max Temperature (Tmax)": ("temperature_2m_max", "°C", "#F97316"),
+            "Daily Min Temperature (Tmin)": ("temperature_2m_min", "°C", "#FB923C"),
+            "Max Relative Humidity (RHmax)": ("relative_humidity_2m_max", "%", "#38BDF8"),
+            "Min Relative Humidity (RHmin)": ("relative_humidity_2m_min", "%", "#0EA5E9"),
+        }
+
+        rc1, rc2 = st.columns([1.2, 2.0])
+        with rc1:
+            selected_panel = st.selectbox(
+                "Variable",
+                list(panels.keys()),
+                index=0,
+                key="explore_roll_var",
+            )
+        with rc2:
+            roll_years = st.slider(
+                "Year range",
+                min_value=int(df["year"].min()),
+                max_value=int(df["year"].max()),
+                value=(2000, int(df["year"].max())),
+                key="explore_roll_years",
+            )
 
         roll_df = (
             df[(df["year"] >= roll_years[0]) & (df["year"] <= roll_years[1])]
@@ -711,82 +730,54 @@ elif page == "Explore":
             .copy()
         )
 
-        panels = [
-            ("temperature_2m_max", "Daily Max Temperature (Tmax)", "°C", "#F97316"),
-            ("temperature_2m_min", "Daily Min Temperature (Tmin)", "°C", "#FB923C"),
-            ("relative_humidity_2m_max", "Max Relative Humidity (RHmax)", "%", "#38BDF8"),
-            ("relative_humidity_2m_min", "Min Relative Humidity (RHmin)", "%", "#0EA5E9"),
-        ]
-
-        fig_roll = make_subplots(
-            rows=2,
-            cols=2,
-            subplot_titles=[p[1] for p in panels],
-            horizontal_spacing=0.08,
-            vertical_spacing=0.14,
-        )
-
+        col, unit, color = panels[selected_panel]
         x_days = (roll_df["date"] - roll_df["date"].iloc[0]).dt.days.to_numpy(dtype=float)
         span_years = max(x_days[-1] / 365.25, 0.01)
 
-        for idx, (col, title, unit, color) in enumerate(panels):
-            r = (idx // 2) + 1
-            c = (idx % 2) + 1
+        y_roll = roll_df[col].rolling(window=30, min_periods=1).mean()
+        mask = y_roll.notna()
+        slope, intercept = np.polyfit(x_days[mask], y_roll[mask], 1)
+        y_trend = slope * x_days + intercept
 
-            y_roll = roll_df[col].rolling(window=30, min_periods=1).mean()
+        total_change = y_trend[-1] - y_trend[0]
+        per_decade = (total_change / span_years) * 10.0
+        sign = "+" if total_change >= 0 else ""
 
-            # Fit linear trend on the 30-day rolling series
-            mask = y_roll.notna()
-            slope, intercept = np.polyfit(x_days[mask], y_roll[mask], 1)
-            y_trend = slope * x_days + intercept
-
-            total_change = y_trend[-1] - y_trend[0]
-            per_decade = (total_change / span_years) * 10.0
-            sign = "+" if total_change >= 0 else ""
-
-            # 30-day rolling line
-            fig_roll.add_trace(
-                go.Scatter(
-                    x=roll_df["date"],
-                    y=y_roll,
-                    name=title,
-                    line=dict(color=color, width=1.6),
-                    showlegend=False,
-                    hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.1f}} {unit}<extra>30-day mean</extra>",
-                ),
-                row=r,
-                col=c,
+        fig_roll = go.Figure()
+        fig_roll.add_trace(
+            go.Scatter(
+                x=roll_df["date"],
+                y=y_roll,
+                name="30-day rolling mean",
+                line=dict(color=color, width=2),
+                hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.1f}} {unit}<extra>30-day mean</extra>",
             )
-
-            # Linear trend line
-            fig_roll.add_trace(
-                go.Scatter(
-                    x=roll_df["date"],
-                    y=y_trend,
-                    name=f"{title} trend",
-                    line=dict(color="#F8FAFC", width=1.8, dash="dash"),
-                    showlegend=False,
-                    hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.2f}} {unit}<extra>Linear trend</extra>",
-                ),
-                row=r,
-                col=c,
+        )
+        fig_roll.add_trace(
+            go.Scatter(
+                x=roll_df["date"],
+                y=y_trend,
+                name="Linear trend",
+                line=dict(color="#F8FAFC", width=2, dash="dash"),
+                hovertemplate=f"%{{x|%Y-%m-%d}}<br>%{{y:.2f}} {unit}<extra>Linear trend</extra>",
             )
-
-            # Update subplot title with exact total change & rate/decade
-            fig_roll.layout.annotations[idx].text = (
-                f"{title}<br><sup>{sign}{total_change:.2f} {unit} | {sign}{per_decade:.2f}/decade</sup>"
-            )
-            fig_roll.update_yaxes(title_text=unit, row=r, col=c)
+        )
 
         fig_roll.update_layout(
             template="plotly_dark",
             paper_bgcolor="#111C2E",
             plot_bgcolor="#111C2E",
-            margin=dict(l=20, r=20, t=50, b=20),
-            height=560,
+            title=dict(
+                text=f"{selected_panel}<br><sup>{sign}{total_change:.2f} {unit} | {sign}{per_decade:.2f}/decade</sup>",
+                x=0.0,
+                xanchor="left",
+            ),
+            yaxis_title=unit,
+            margin=dict(l=20, r=20, t=70, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            height=420,
         )
         st.plotly_chart(fig_roll, use_container_width=True, config=chart_config("fig_roll"))
-
         st.divider()
         st.subheader(
             "Cumulative Anomaly",
@@ -2589,7 +2580,7 @@ elif page == "Explore":
             yaxis=dict(autorange="reversed", tickfont=dict(size=9)),
             height=600,
         )
-        st.plotly_chart(fig_corr, use_container_width=True, config=chart_config("fig_corr"))
+        st.container(key="wide_corr").plotly_chart(fig_corr, use_container_width=True, config=chart_config("fig_corr"))
 
         st.divider()
         st.subheader(
@@ -2851,7 +2842,7 @@ elif page == "Calendar":
         yaxis=dict(autorange="reversed"),
         height=440,
     )
-    st.plotly_chart(fig_cal, use_container_width=True, config=chart_config("fig_cal"))
+    st.container(key="wide_cal").plotly_chart(fig_cal, use_container_width=True, config=chart_config("fig_cal"))
 
     # --- Selected Day Details (Day Inspector) ---
     st.divider()
