@@ -2509,8 +2509,16 @@ elif page == "Explore":
             help="Pearson correlation (r) across all climate variables. +1 (orange) means two variables rise together; −1 (blue) means one falls as the other rises; 0 (dark) means little linear relationship.",
         )
 
-        cmtx_c1, cmtx_c2 = st.columns([1.0, 2.0])
+        cmtx_c1, cmtx_c2, cmtx_c3 = st.columns([1.1, 1.0, 1.9])
         with cmtx_c1:
+            cmtx_view = st.radio(
+                "View",
+                ["Ranked Bars", "Full Matrix"],
+                index=0,
+                horizontal=True,
+                key="cmtx_view",
+            )
+        with cmtx_c2:
             cmtx_freq = st.radio(
                 "Resolution",
                 ["Daily", "Weekly", "Monthly"],
@@ -2518,7 +2526,7 @@ elif page == "Explore":
                 horizontal=True,
                 key="cmtx_freq",
             )
-        with cmtx_c2:
+        with cmtx_c3:
             cmtx_years = st.slider(
                 "Year Range",
                 min_value=int(df["year"].min()),
@@ -2544,40 +2552,80 @@ elif page == "Explore":
         corr_df = cmtx_agg.corr(method="pearson")
         short_labels = [VAR_META[k][0] for k in cmtx_cols]
 
-        fig_corr = go.Figure(
-            data=go.Heatmap(
-                z=corr_df.values,
-                x=short_labels,
-                y=short_labels,
-                zmin=-1.0,
-                zmax=1.0,
-                zmid=0.0,
-                colorscale=[
-                    [0.0, "#0284C7"],
-                    [0.25, "#38BDF8"],
-                    [0.5, "#1E293B"],
-                    [0.75, "#F97316"],
-                    [1.0, "#EA580C"],
-                ],
-                text=np.round(corr_df.values, 2),
-                texttemplate="%{text:.2f}",
-                textfont=dict(size=9, color="#F8FAFC"),
-                colorbar=dict(title="r"),
-                hovertemplate="%{y} vs. %{x}<br>Correlation (r): <b>%{z:+.2f}</b><extra></extra>",
+        if cmtx_view == "Ranked Bars":
+            cmtx_target = st.selectbox(
+                "Compare all variables against",
+                options=cmtx_cols,
+                format_func=lambda k: f"{VAR_META[k][0]} ({VAR_META[k][1]})",
+                index=0,
+                key="cmtx_target",
             )
-        )
 
-        fig_corr.update_layout(
-            template="plotly_dark",
-            paper_bgcolor="#111C2E",
-            plot_bgcolor="#111C2E",
-            margin=dict(l=20, r=20, t=30, b=20),
-            xaxis=dict(tickangle=-45, tickfont=dict(size=9)),
-            yaxis=dict(autorange="reversed", tickfont=dict(size=9)),
-            height=600,
-        )
-        st.container(key="wide_corr").plotly_chart(fig_corr, use_container_width=True, config=chart_config("fig_corr"))
+            bar_series = corr_df[cmtx_target].drop(labels=[cmtx_target]).sort_values(ascending=True)
+            bar_labels = [VAR_META[k][0] for k in bar_series.index]
+            bar_vals = bar_series.values
+            bar_colors = np.where(bar_vals >= 0, "#F97316", "#38BDF8")
 
+            fig_corr = go.Figure(
+                data=go.Bar(
+                    x=bar_vals,
+                    y=bar_labels,
+                    orientation="h",
+                    marker_color=bar_colors,
+                    text=[f"{v:+.2f}" for v in bar_vals],
+                    textposition="outside",
+                    hovertemplate=(
+                        "<b>%{y}</b><br>"
+                        f"vs. {VAR_META[cmtx_target][0]}<br>"
+                        "Correlation (r): <b>%{x:+.2f}</b><extra></extra>"
+                    ),
+                )
+            )
+            fig_corr.add_vline(x=0, line_color="#94A3B8", line_width=1)
+            fig_corr.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111C2E",
+                plot_bgcolor="#111C2E",
+                margin=dict(l=20, r=40, t=20, b=20),
+                xaxis=dict(title="Pearson Correlation (r)", range=[-1.15, 1.15]),
+                yaxis=dict(tickfont=dict(size=11)),
+                showlegend=False,
+                height=520,
+            )
+        else:
+            fig_corr = go.Figure(
+                data=go.Heatmap(
+                    z=corr_df.values,
+                    x=short_labels,
+                    y=short_labels,
+                    zmin=-1.0,
+                    zmax=1.0,
+                    zmid=0.0,
+                    colorscale=[
+                        [0.0, "#0284C7"],
+                        [0.25, "#38BDF8"],
+                        [0.5, "#1E293B"],
+                        [0.75, "#F97316"],
+                        [1.0, "#EA580C"],
+                    ],
+                    text=np.round(corr_df.values, 2),
+                    texttemplate="%{text:.2f}",
+                    textfont=dict(size=9, color="#F8FAFC"),
+                    colorbar=dict(title="r"),
+                    hovertemplate="%{y} vs. %{x}<br>Correlation (r): <b>%{z:+.2f}</b><extra></extra>",
+                )
+            )
+            fig_corr.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="#111C2E",
+                plot_bgcolor="#111C2E",
+                margin=dict(l=20, r=20, t=30, b=20),
+                xaxis=dict(tickangle=-45, tickfont=dict(size=9)),
+                yaxis=dict(autorange="reversed", tickfont=dict(size=9)),
+                height=600,
+            )
+
+        st.plotly_chart(fig_corr, use_container_width=True, config=chart_config("fig_corr"))
         st.divider()
         st.subheader(
             "Extremes & Records",
