@@ -81,13 +81,7 @@ st.markdown(
         div[data-testid="stMetricValue"] {
             font-size: 1.25rem !important;
         }
-        /* Only selected charts: keep them wide and swipe sideways */
-        div[class*="st-key-wide_"] {
-            overflow-x: auto !important;
-        }
-        div[class*="st-key-wide_"] div[data-testid="stElementContainer"] {
-            min-width: 900px !important;
-        }
+        
     }
 </style>
     """,
@@ -2891,7 +2885,7 @@ elif page == "Calendar":
         yaxis=dict(autorange="reversed"),
         height=440,
     )
-    st.container(key="wide_cal").plotly_chart(fig_cal, use_container_width=True, config=chart_config("fig_cal"))
+    st.plotly_chart(fig_cal, use_container_width=True, config=chart_config("fig_cal"))
 
     # --- Selected Day Details (Day Inspector) ---
     st.divider()
