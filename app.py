@@ -3061,4 +3061,4 @@ else:
             use_container_width=True,
         )
     
-    st.caption("Built by **Pascal Abams** · Lagos Climate Explorer · Powered by Python, Streamlit, and Plotly.")
+    st.caption("Built by **Pascal Abams** · Lagos Climate Explorer.")
